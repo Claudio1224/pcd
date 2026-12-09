@@ -1,296 +1,2950 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-AR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gestión Integración y Facturación</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5" />
+  <meta name="theme-color" content="#556B2F" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PCD" />
+  <title>PCD — Apoyo a la Integración Escolar y Facturación</title>
+  <link id="pwa-manifest-link" rel="manifest" href="" />
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; padding: 16px; background: #f4f6f9; color: #1f2937; }
-    h1 { font-size: 1.3rem; margin: 0 0 14px; }
-    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
-    .tab-btn {
-      flex: 1; padding: 10px; border: none; border-radius: 8px;
-      background: #e5e7eb; font-weight: 600; cursor: pointer;
+    /* =========================================================================
+       VARIABLES Y ESTILOS BASE — PALETA VERDE ACEITUNA + NEUTROS CÁLIDOS
+       Diseñado para uso cómodo tanto en PC/escritorio como en Samsung S20
+       ========================================================================= */
+    :root {
+      --olive-dark: #425423;
+      --olive-main: #556B2F;
+      --olive-mid: #68803B;
+      --olive-light: #e8eedc;
+      --olive-soft: #f3f7ec;
+      --bg-page: #f5f6f2;
+      --bg-card: #ffffff;
+      --bg-subtle: #f9faf7;
+      --text-main: #1f2618;
+      --text-muted: #5c6652;
+      --border-color: #dce2d2;
+      --accent-amber: #b45309;
+      --accent-amber-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --info: #1d4ed8;
+      --info-bg: #dbeafe;
+      --shadow-sm: 0 1px 3px rgba(31, 38, 24, 0.06);
+      --shadow-md: 0 4px 12px rgba(31, 38, 24, 0.08);
+      --shadow-lg: 0 14px 32px rgba(24, 31, 18, 0.18);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --touch-min: 44px;
     }
-    .tab-btn.active { background: #1d4ed8; color: #fff; }
-    .panel { display: none; background: #fff; padding: 14px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
-    .panel.active { display: block; }
-    .form-grid { display: grid; gap: 10px; margin-bottom: 14px; }
-    input, select, button.primary {
-      padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem;
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: rgba(85, 107, 47, 0.18);
     }
-    button.primary { background: #1d4ed8; color: #fff; border: none; font-weight: 600; cursor: pointer; }
-    .total-box {
-      background: #eff6ff; border: 1px solid #bfdbfe; padding: 10px 12px;
-      border-radius: 8px; font-weight: 700; margin-bottom: 12px;
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.45;
+      font-size: 15px;
+      overflow-x: hidden;
     }
-    .factura-item {
-      border-bottom: 1px solid #e5e7eb; padding: 10px 4px;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+
+    /* =========================================================================
+       ENCABEZADO SUPERIOR VERDE ACEITUNA
+       ========================================================================= */
+    .app-header {
+      background: linear-gradient(135deg, var(--olive-dark) 0%, var(--olive-main) 55%, var(--olive-mid) 100%);
+      color: #ffffff;
+      padding: 12px 16px;
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 0;
+      z-index: 40;
     }
-    .btn-borrar {
-      background: #fee2e2; color: #b91c1c; border: none; border-radius: 6px;
-      padding: 6px 10px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
-    }
-    /* Tarjetas compactas de Integración */
-    .integracion-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
       gap: 10px;
     }
-    .card-afiliado {
-      border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px;
-      background: #f8fafc; cursor: pointer; transition: transform .12s, box-shadow .12s;
-      -webkit-tap-highlight-color: transparent;
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1 1 240px;
     }
-    .card-afiliado:active { transform: scale(0.98); }
-    .card-afiliado.abierta {
-      grid-column: 1 / -1;
+
+    .brand-logo-wrap {
+      width: 48px;
+      height: 48px;
+      min-width: 48px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .brand-logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .brand-logo-fallback {
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.5px;
+      color: #ffffff;
+    }
+
+    .brand-titles {
+      min-width: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      line-height: 1.15;
+      color: #ffffff;
+    }
+
+    .brand-subtitle {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.88);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hdr-btn {
+      min-height: var(--touch-min);
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .hdr-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .hdr-btn:active {
+      transform: scale(0.98);
+    }
+
+    .hdr-btn.install-btn {
       background: #ffffff;
-      border-color: #93c5fd;
-      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.08);
+      color: var(--olive-dark);
+      border-color: #ffffff;
+      font-weight: 700;
     }
-    .card-header { display: flex; align-items: center; gap: 8px; }
-    .avatar {
-      width: 38px; height: 38px; border-radius: 50%; object-fit: cover;
-      background: #dbeafe; display: flex; align-items: center; justify-content: center;
-      font-weight: 700; color: #1e40af; flex-shrink: 0;
+
+    .hdr-btn.install-btn:hover {
+      background: var(--olive-light);
     }
-    .nombre-afiliado { font-weight: 700; font-size: 0.92rem; line-height: 1.2; word-break: break-word; }
-    .detalle-afiliado {
-      display: none; margin-top: 10px; padding-top: 8px;
-      border-top: 1px dashed #cbd5e1; font-size: 0.88rem; color: #334155;
-      line-height: 1.45;
+
+    .backup-pill {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.2);
+      color: rgba(255, 255, 255, 0.92);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      max-width: 190px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
-    .card-afiliado.abierta .detalle-afiliado { display: block; }
-    .acciones-card { margin-top: 10px; display: flex; justify-content: flex-end; }
+
+    /* =========================================================================
+       MENÚ DE NAVEGACIÓN DEBAJO DEL ENCABEZADO
+       ========================================================================= */
+    .nav-bar {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: 72px;
+      z-index: 35;
+    }
+
+    @media (max-width: 640px) {
+      .nav-bar {
+        top: 114px;
+      }
+    }
+
+    .nav-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 6px 12px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .nav-btn {
+      min-height: var(--touch-min);
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-main);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      background: var(--olive-soft);
+      color: var(--olive-dark);
+    }
+
+    .nav-btn.active {
+      background: var(--olive-main);
+      color: #ffffff;
+      border-color: var(--olive-dark);
+      box-shadow: 0 2px 6px rgba(85, 107, 47, 0.25);
+    }
+
+    /* =========================================================================
+       CONTENEDOR PRINCIPAL Y SECCIONES
+       ========================================================================= */
+    .main-container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 18px 14px 56px;
+    }
+
+    .section-view {
+      display: none;
+      animation: fadeIn 0.18s ease;
+    }
+
+    .section-view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .section-title-group h2 {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--olive-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title-group p {
+      margin: 3px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================================
+       BOTONES, FORMULARIOS Y TARJETAS
+       ========================================================================= */
+    .btn {
+      min-height: var(--touch-min);
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.14s ease;
+    }
+
+    .btn:hover {
+      background: var(--bg-subtle);
+      border-color: #b7c2aa;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--olive-main);
+      border-color: var(--olive-dark);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--olive-dark);
+    }
+
+    .btn-secondary {
+      background: var(--olive-light);
+      border-color: #c2d1ab;
+      color: var(--olive-dark);
+    }
+
+    .btn-secondary:hover {
+      background: #dce6cc;
+    }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      border-color: #fca5a5;
+      color: var(--danger);
+    }
+
+    .btn-danger:hover {
+      background: #fecaca;
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 5px 10px;
+      font-size: 12.5px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .form-panel {
+      background: var(--bg-card);
+      border: 1.5px solid #c7d4b6;
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .form-panel h3 {
+      margin: 0 0 14px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--olive-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group.full-span {
+      grid-column: 1 / -1;
+    }
+
+    .form-group label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .form-control {
+      min-height: var(--touch-min);
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #c5ceb9;
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--olive-main);
+      box-shadow: 0 0 0 3px rgba(85, 107, 47, 0.16);
+    }
+
+    textarea.form-control {
+      min-height: 78px;
+      resize: vertical;
+    }
+
+    .form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+      justify-content: flex-end;
+    }
+
+    /* =========================================================================
+       BARRA DE FILTROS Y CONTROLES
+       ========================================================================= */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      margin-bottom: 16px;
+    }
+
+    .toolbar-search {
+      flex: 1 1 230px;
+      position: relative;
+    }
+
+    .toolbar-select {
+      min-width: 185px;
+      flex: 0 1 auto;
+    }
+
+    /* =========================================================================
+       PANEL PRINCIPAL (INICIO): MÉTRICAS + ACCESOS RÁPIDOS
+       ========================================================================= */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--olive-main);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-muted);
+    }
+
+    .kpi-value {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-top: 4px;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--olive-dark);
+      margin-top: 2px;
+      font-weight: 600;
+    }
+
+    .home-modules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .module-tile {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 18px 16px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      min-height: 124px;
+    }
+
+    .module-tile:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--olive-main);
+      background: var(--olive-soft);
+    }
+
+    .module-icon-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--olive-light);
+      color: var(--olive-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+
+    .module-tile-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .module-tile-desc {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================================
+       TARJETAS COMPACTAS DE INTEGRACIONES (CLICK/TOQUE PARA DETALLE COMPLETO)
+       ========================================================================= */
+    .integraciones-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+      gap: 10px;
+    }
+
+    .integ-card-compact {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.14s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-height: 76px;
+    }
+
+    .integ-card-compact:hover {
+      border-color: var(--olive-main);
+      background: var(--olive-soft);
+      transform: translateY(-1px);
+    }
+
+    .integ-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .integ-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .integ-dni {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--olive-dark);
+      background: var(--olive-light);
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .integ-meta-line {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* =========================================================================
+       TARJETAS DE FACTURACIÓN (PRIMERA VISTA: INTEGRACIÓN + N° COMPROBANTE)
+       ========================================================================= */
+    .facturas-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 12px;
+    }
+
+    .factura-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .factura-card:hover {
+      border-color: var(--olive-main);
+      box-shadow: var(--shadow-md);
+    }
+
+    .factura-click-area {
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .factura-nro {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--olive-dark);
+      background: var(--olive-light);
+      padding: 3px 9px;
+      border-radius: 6px;
+      display: inline-block;
+      align-self: flex-start;
+      letter-spacing: 0.3px;
+    }
+
+    .factura-integ-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.25;
+    }
+
+    .factura-card-actions {
+      display: flex;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #eef1ea;
+    }
+
+    .factura-card-actions .btn {
+      flex: 1;
+    }
+
+    /* =========================================================================
+       TARJETAS GENERALES (OBRAS SOCIALES, DOCENTES, PAGOS DOCENTES, NOTAS)
+       ========================================================================= */
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 14px;
+    }
+
+    .detail-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 15px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .detail-card-title {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--olive-dark);
+    }
+
+    .info-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 13px;
+    }
+
+    .info-list li {
+      color: var(--text-main);
+    }
+
+    .info-list strong {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .card-footer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid #eef1ea;
+    }
+
+    /* =========================================================================
+       TABLAS RESPONSIVAS (RENDICIÓN IVA)
+       ========================================================================= */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid #eef1ea;
+      white-space: nowrap;
+    }
+
+    th {
+      background: var(--olive-soft);
+      color: var(--olive-dark);
+      font-weight: 700;
+      font-size: 12.5px;
+    }
+
+    .num-col {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =========================================================================
+       MODAL Y TOAST / MENSAJES
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 24, 14, 0.56);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 80;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 620px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border-color);
+      animation: modalPop 0.16s ease;
+    }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .modal-header {
+      background: var(--olive-main);
+      color: #ffffff;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      min-width: 38px;
+      min-height: 38px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-body {
+      padding: 18px;
+    }
+
+    .modal-footer {
+      padding: 12px 18px;
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .detail-kv {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      gap: 8px 12px;
+      padding: 8px 0;
+      border-bottom: 1px dashed #e2e7dc;
+      font-size: 13.5px;
+    }
+
+    @media (max-width: 480px) {
+      .detail-kv {
+        grid-template-columns: 1fr;
+        gap: 3px;
+      }
+    }
+
+    .detail-kv .k {
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .detail-kv .v {
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    .toast-container {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      left: 18px;
+      max-width: 420px;
+      margin-left: auto;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast-item {
+      background: var(--olive-dark);
+      color: #ffffff;
+      padding: 12px 15px;
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-lg);
+      font-size: 13.5px;
+      font-weight: 600;
+      pointer-events: auto;
+      animation: fadeIn 0.15s ease;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 34px 18px;
+      background: var(--bg-card);
+      border: 1px dashed #c8d1bc;
+      border-radius: var(--radius-md);
+      color: var(--text-muted);
+    }
+
+    .badge-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--olive-light);
+      color: var(--olive-dark);
+    }
   </style>
 </head>
 <body>
-  <h1>Gestión de Integración y Facturación</h1>
+  <!-- =======================================================================
+       ENCABEZADO SUPERIOR VERDE ACEITUNA
+       Incluye: Logo personalizable, Cuenta de Respaldo y Botón Instalar App
+       ======================================================================= -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-box">
+        <div class="brand-logo-wrap" id="header-logo-box" title="Logo PCD — Tocá para cambiar">
+          <span class="brand-logo-fallback" id="header-logo-fallback">PCD</span>
+          <img id="header-logo-img" alt="Logo PCD" style="display:none;" />
+        </div>
+        <div class="brand-titles">
+          <h1 class="brand-title">PCD — Integración Escolar</h1>
+          <p class="brand-subtitle">Apoyo a la integración escolar y facturación · PC y Samsung S20</p>
+        </div>
+      </div>
 
-  <div class="tabs">
-    <button class="tab-btn active" onclick="cambiarPestana('facturacion', this)">Facturación</button>
-    <button class="tab-btn" onclick="cambiarPestana('integracion', this)">Integración</button>
+      <div class="header-actions">
+        <span class="backup-pill" id="header-backup-status" title="Cuenta de respaldo configurada">
+          ☁️ Sin cuenta respaldo
+        </span>
+
+        <button type="button" class="hdr-btn" id="btn-upload-logo" title="Subir o cambiar logo">
+          🖼️ Logo
+        </button>
+        <input type="file" id="input-logo-file" accept="image/*" style="display:none;" />
+
+        <button type="button" class="hdr-btn" id="btn-open-backup" title="Configurar cuenta de respaldo y exportar/importar">
+          ☁️ Respaldo
+        </button>
+
+        <button type="button" class="hdr-btn install-btn" id="btn-install-app" title="Instalar aplicación PCD">
+          📲 Instalar App
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =======================================================================
+       MENÚ DE NAVEGACIÓN DEBAJO DEL ENCABEZADO
+       Orden exacto: Inicio, Integraciones, Facturación, Obras Sociales,
+       Docentes, Rendición IVA, Pagos Docentes, Notas
+       ======================================================================= -->
+  <nav class="nav-bar" aria-label="Secciones principales">
+    <div class="nav-inner" id="main-nav">
+      <button type="button" class="nav-btn active" data-section="inicio">🏠 Inicio</button>
+      <button type="button" class="nav-btn" data-section="integraciones">🧩 Integraciones</button>
+      <button type="button" class="nav-btn" data-section="facturacion">🧾 Facturación</button>
+      <button type="button" class="nav-btn" data-section="obras-sociales">🏥 Obras Sociales</button>
+      <button type="button" class="nav-btn" data-section="docentes">👩‍🏫 Docentes</button>
+      <button type="button" class="nav-btn" data-section="rendicion-iva">📊 Rendición IVA</button>
+      <button type="button" class="nav-btn" data-section="pagos-docentes">💳 Pagos Docentes</button>
+      <button type="button" class="nav-btn" data-section="notas">📝 Notas</button>
+    </div>
+  </nav>
+
+  <!-- =======================================================================
+       CONTENEDOR PRINCIPAL DE VISTAS
+       ======================================================================= -->
+  <main class="main-container">
+    <!-- 1. PANEL PRINCIPAL (INICIO) -->
+    <section id="sec-inicio" class="section-view active">
+      <div class="section-header">
+        <div class="section-title-group">
+          <h2>🏠 Panel Principal</h2>
+          <p>Resumen rápido de tu trabajo diario en PCD, listo para compu o Samsung S20.</p>
+        </div>
+        <button type="button" class="btn btn-secondary" id="btn-quick-backup">
+          💾 Descargar Copia JSON
+        </button>
+      </div>
+
+      <div class="kpi-grid" id="inicio-kpis"></div>
+
+      <div class="home-modules-grid">
+        <button type="button" class="module-tile" data-goto="integraciones">
+          <div class="module-icon-badge">🧩</div>
+          <div class="module-tile-title">Integraciones</div>
+          <div class="module-tile-desc">Legajos compactos, filtro por apellido o DNI y ficha completa al tocar.</div>
+        </button>
+
+        <button type="button" class="module-tile" data-goto="facturacion">
+          <div class="module-icon-badge">🧾</div>
+          <div class="module-tile-title">Facturación</div>
+          <div class="module-tile-desc">Comprobantes en orden correlativo, detalle al tocar y editar/borrar.</div>
+        </button>
+
+        <button type="button" class="module-tile" data-goto="obras-sociales">
+          <div class="module-icon-badge">🏥</div>
+          <div class="module-tile-title">Obras Sociales</div>
+          <div class="module-tile-desc">Datos de contacto, mail, teléfono, web y observaciones.</div>
+        </button>
+
+        <button type="button" class="module-tile" data-goto="docentes">
+          <div class="module-icon-badge">👩‍🏫</div>
+          <div class="module-tile-title">Docentes</div>
+          <div class="module-tile-desc">Apoyo a, escuela, días, horarios y acuerdo económico.</div>
+        </button>
+
+        <button type="button" class="module-tile" data-goto="rendicion-iva">
+          <div class="module-icon-badge">📊</div>
+          <div class="module-tile-title">Rendición de IVA</div>
+          <div class="module-tile-desc">Cálculo de neto, IVA y totales por período para rendir fácil.</div>
+        </button>
+
+        <button type="button" class="module-tile" data-goto="pagos-docentes">
+          <div class="module-icon-badge">💳</div>
+          <div class="module-tile-title">Pagos Docentes</div>
+          <div class="module-tile-desc">Registro de pagos, factura asociada, importe y comprobante adjunto.</div>
+        </button>
+
+        <button type="button" class="module-tile" data-goto="notas">
+          <div class="module-icon-badge">📝</div>
+          <div class="module-tile-title">Notas</div>
+          <div class="module-tile-desc">Recordatorios rápidos y anotaciones del día a día.</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. INTEGRACIONES -->
+    <section id="sec-integraciones" class="section-view">
+      <div class="section-header">
+        <div class="section-title-group">
+          <h2>🧩 Integraciones</h2>
+          <p>Tocá o hacé click en cualquier tarjeta compacta para ver el legajo completo.</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-toggle-form-integ">
+          ➕ Nueva Integración
+        </button>
+      </div>
+
+      <!-- Formulario Alta / Edición Integración -->
+      <div class="form-panel" id="panel-form-integ" style="display:none;">
+        <h3 id="title-form-integ">➕ Cargar Integración</h3>
+        <form id="form-integ">
+          <input type="hidden" id="integ-id" />
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="integ-apellido">Apellido *</label>
+              <input type="text" id="integ-apellido" class="form-control" required placeholder="Ej: González" />
+            </div>
+            <div class="form-group">
+              <label for="integ-nombre">Nombre *</label>
+              <input type="text" id="integ-nombre" class="form-control" required placeholder="Ej: Mateo" />
+            </div>
+            <div class="form-group">
+              <label for="integ-dni">DNI *</label>
+              <input type="text" id="integ-dni" class="form-control" required placeholder="Ej: 45123789" />
+            </div>
+            <div class="form-group">
+              <label for="integ-legajo">N° de Legajo</label>
+              <input type="text" id="integ-legajo" class="form-control" placeholder="Ej: LEG-014" />
+            </div>
+            <div class="form-group">
+              <label for="integ-obra-social">Obra Social</label>
+              <input type="text" id="integ-obra-social" class="form-control" list="datalist-obras" placeholder="Ej: OSEP / OSDE" />
+            </div>
+            <div class="form-group">
+              <label for="integ-docente">Docente / Acompañante</label>
+              <input type="text" id="integ-docente" class="form-control" list="datalist-docentes" placeholder="Ej: Lucía Pereyra" />
+            </div>
+            <div class="form-group">
+              <label for="integ-escuela">Escuela</label>
+              <input type="text" id="integ-escuela" class="form-control" placeholder="Ej: Escuela N° 1-042" />
+            </div>
+            <div class="form-group">
+              <label for="integ-estado">Estado</label>
+              <select id="integ-estado" class="form-control">
+                <option value="Activa">Activa</option>
+                <option value="En trámite">En trámite</option>
+                <option value="Pausada">Pausada</option>
+              </select>
+            </div>
+            <div class="form-group full-span">
+              <label for="integ-obs">Observaciones del Legajo</label>
+              <textarea id="integ-obs" class="form-control" placeholder="Detalles de cobertura, resolución, horarios o notas importantes..."></textarea>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn" id="btn-cancel-integ">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Guardar Legajo</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Filtro por apellido/DNI y orden por apellido o alfabético -->
+      <div class="toolbar">
+        <div class="toolbar-search">
+          <input type="search" id="integ-search" class="form-control" placeholder="🔍 Filtrar por apellido o DNI..." />
+        </div>
+        <div class="toolbar-select">
+          <select id="integ-sort" class="form-control" aria-label="Ordenar integraciones">
+            <option value="apellido">Ordenar: Por Apellido (A-Z)</option>
+            <option value="alfabetico">Ordenar: Alfabético (Nombre y Apellido)</option>
+            <option value="apellido-desc">Ordenar: Por Apellido (Z-A)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="integraciones-grid" id="integraciones-list"></div>
+    </section>
+
+    <!-- 3. FACTURACIÓN -->
+    <section id="sec-facturacion" class="section-view">
+      <div class="section-header">
+        <div class="section-title-group">
+          <h2>🧾 Facturación</h2>
+          <p>Orden correlativo por N° de comprobante. En la tarjeta ves Integración y N° de Comprobante; tocala para ver todo.</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-toggle-form-fact">
+          ➕ Nuevo Comprobante
+        </button>
+      </div>
+
+      <div class="form-panel" id="panel-form-fact" style="display:none;">
+        <h3 id="title-form-fact">➕ Cargar Factura / Comprobante</h3>
+        <form id="form-fact">
+          <input type="hidden" id="fact-id" />
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="fact-integracion">Nombre de la Integración *</label>
+              <input type="text" id="fact-integracion" class="form-control" list="datalist-integraciones" required placeholder="Ej: González Mateo" />
+            </div>
+            <div class="form-group">
+              <label for="fact-numero">N° de Comprobante / Factura *</label>
+              <input type="text" id="fact-numero" class="form-control" required placeholder="Ej: FC-0001-00000105" />
+            </div>
+            <div class="form-group">
+              <label for="fact-fecha">Fecha</label>
+              <input type="date" id="fact-fecha" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label for="fact-periodo">Período</label>
+              <input type="text" id="fact-periodo" class="form-control" placeholder="Ej: Diciembre 2026" />
+            </div>
+            <div class="form-group">
+              <label for="fact-obra-social">Obra Social</label>
+              <input type="text" id="fact-obra-social" class="form-control" list="datalist-obras" placeholder="Ej: OSEP" />
+            </div>
+            <div class="form-group">
+              <label for="fact-importe">Importe Total ($ con decimales) *</label>
+              <input type="number" step="0.01" min="0" id="fact-importe" class="form-control" required placeholder="Ej: 185450.50" />
+            </div>
+            <div class="form-group">
+              <label for="fact-iva-porc">Alícuota IVA (%)</label>
+              <select id="fact-iva-porc" class="form-control">
+                <option value="21">21%</option>
+                <option value="10.5">10.5%</option>
+                <option value="0">0% / Exento</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="fact-estado">Estado de Cobro</label>
+              <select id="fact-estado" class="form-control">
+                <option value="Pendiente">Pendiente</option>
+                <option value="Presentada">Presentada</option>
+                <option value="Cobrada">Cobrada</option>
+              </select>
+            </div>
+            <div class="form-group full-span">
+              <label for="fact-detalle">Detalle / Observaciones</label>
+              <textarea id="fact-detalle" class="form-control" placeholder="Concepto, horas de apoyo, CAE o aclaraciones..."></textarea>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn" id="btn-cancel-fact">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Guardar Comprobante</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar-search">
+          <input type="search" id="fact-search" class="form-control" placeholder="🔍 Buscar por integración o N° de comprobante..." />
+        </div>
+        <div class="toolbar-select">
+          <select id="fact-sort" class="form-control" aria-label="Orden correlativo de comprobantes">
+            <option value="correlativo-asc">Correlativo: Menor a Mayor (1 → 9)</option>
+            <option value="correlativo-desc">Correlativo: Mayor a Menor (9 → 1)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="facturas-grid" id="facturas-list"></div>
+    </section>
+
+    <!-- 4. OBRAS SOCIALES -->
+    <section id="sec-obras-sociales" class="section-view">
+      <div class="section-header">
+        <div class="section-title-group">
+          <h2>🏥 Obras Sociales</h2>
+          <p>Gestioná obras sociales con mail, teléfono, web y observaciones.</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-toggle-form-os">
+          ➕ Nueva Obra Social
+        </button>
+      </div>
+
+      <div class="form-panel" id="panel-form-os" style="display:none;">
+        <h3 id="title-form-os">➕ Cargar Obra Social</h3>
+        <form id="form-os">
+          <input type="hidden" id="os-id" />
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="os-nombre">Nombre de la Obra Social *</label>
+              <input type="text" id="os-nombre" class="form-control" required placeholder="Ej: OSEP Mendoza" />
+            </div>
+            <div class="form-group">
+              <label for="os-mail">Mail</label>
+              <input type="email" id="os-mail" class="form-control" placeholder="Ej: prestadores@obrasocial.com.ar" />
+            </div>
+            <div class="form-group">
+              <label for="os-telefono">Teléfono</label>
+              <input type="tel" id="os-telefono" class="form-control" placeholder="Ej: 261-4490000" />
+            </div>
+            <div class="form-group">
+              <label for="os-web">Web</label>
+              <input type="url" id="os-web" class="form-control" placeholder="https://www.ejemplo.com.ar" />
+            </div>
+            <div class="form-group full-span">
+              <label for="os-obs">Observaciones</label>
+              <textarea id="os-obs" class="form-control" placeholder="Requisitos de facturación, plazos de pago, auditoría..."></textarea>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn" id="btn-cancel-os">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Guardar Obra Social</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="items-grid" id="os-list"></div>
+    </section>
+
+    <!-- 5. DOCENTES -->
+    <section id="sec-docentes" class="section-view">
+      <div class="section-header">
+        <div class="section-title-group">
+          <h2>👩‍🏫 Docentes</h2>
+          <p>Registro completo de docentes: apoyo a, escuela, días, horario y acuerdo económico.</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-toggle-form-doc">
+          ➕ Nuevo Docente
+        </button>
+      </div>
+
+      <div class="form-panel" id="panel-form-doc" style="display:none;">
+        <h3 id="title-form-doc">➕ Cargar Docente</h3>
+        <form id="form-doc">
+          <input type="hidden" id="doc-id" />
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="doc-nombre">Apellido y Nombre del Docente *</label>
+              <input type="text" id="doc-nombre" class="form-control" required placeholder="Ej: Pereyra Lucía" />
+            </div>
+            <div class="form-group">
+              <label for="doc-apoyo-a">Apoyo a (Alumno / Integración) *</label>
+              <input type="text" id="doc-apoyo-a" class="form-control" list="datalist-integraciones" required placeholder="Ej: González Mateo" />
+            </div>
+            <div class="form-group">
+              <label for="doc-escuela">Escuela</label>
+              <input type="text" id="doc-escuela" class="form-control" placeholder="Ej: Escuela N° 1-042" />
+            </div>
+            <div class="form-group">
+              <label for="doc-dias">Días</label>
+              <input type="text" id="doc-dias" class="form-control" placeholder="Ej: Lun, Mié y Vie" />
+            </div>
+            <div class="form-group">
+              <label for="doc-horario">Horario</label>
+              <input type="text" id="doc-horario" class="form-control" placeholder="Ej: 08:00 a 12:00 hs" />
+            </div>
+            <div class="form-group">
+              <label for="doc-acuerdo">Acuerdo Económico</label>
+              <input type="text" id="doc-acuerdo" class="form-control" placeholder="Ej: $ 8.500/hora o 60% de facturación" />
+            </div>
+            <div class="form-group full-span">
+              <label for="doc-contacto">Contacto / Notas adicionales</label>
+              <input type="text" id="doc-contacto" class="form-control" placeholder="Teléfono, mail o aclaraciones" />
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn" id="btn-cancel-doc">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Guardar Docente</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="items-grid" id="doc-list"></div>
+    </section>
+
+    <!-- 6. RENDICIÓN IVA -->
+    <section id="sec-rendicion-iva" class="section-view">
+      <div class="section-header">
+        <div class="section-title-group">
+          <h2>📊 Rendición IVA</h2>
+          <p>Cálculo automático de neto gravado, IVA y total en base a tus comprobantes cargados.</p>
+        </div>
+        <button type="button" class="btn btn-secondary" id="btn-export-iva">
+          📄 Exportar Resumen IVA (.TXT)
+        </button>
+      </div>
+
+      <div class="kpi-grid" id="iva-kpis"></div>
+
+      <div class="toolbar">
+        <div class="toolbar-select">
+          <select id="iva-periodo-filter" class="form-control" aria-label="Filtrar por período">
+            <option value="TODOS">Todos los períodos</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>N° Comprobante</th>
+              <th>Integración</th>
+              <th>Período</th>
+              <th class="num-col">Neto ($)</th>
+              <th class="num-col">Alícuota</th>
+              <th class="num-col">IVA ($)</th>
+              <th class="num-col">Total ($)</th>
+            </tr>
+          </thead>
+          <tbody id="iva-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 7. PAGOS DOCENTES -->
+    <section id="sec-pagos-docentes" class="section-view">
+      <div class="section-header">
+        <div class="section-title-group">
+          <h2>💳 Pagos Docentes</h2>
+          <p>Registrá pagos a docentes con período, factura a pagar, importe con decimales, fecha y comprobante.</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-toggle-form-pago">
+          ➕ Registrar Pago Docente
+        </button>
+      </div>
+
+      <div class="form-panel" id="panel-form-pago" style="display:none;">
+        <h3 id="title-form-pago">➕ Nuevo Pago a Docente</h3>
+        <form id="form-pago">
+          <input type="hidden" id="pago-id" />
+          <input type="hidden" id="pago-comprobante-data" />
+          <input type="hidden" id="pago-comprobante-nombre" />
+          <input type="hidden" id="pago-comprobante-tipo" />
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="pago-apellido-nombre">Apellido y Nombre *</label>
+              <input type="text" id="pago-apellido-nombre" class="form-control" list="datalist-docentes" required placeholder="Ej: Pereyra Lucía" />
+            </div>
+            <div class="form-group">
+              <label for="pago-periodo">Período *</label>
+              <input type="text" id="pago-periodo" class="form-control" required placeholder="Ej: Noviembre 2026" />
+            </div>
+            <div class="form-group">
+              <label for="pago-factura">Factura a Pagar *</label>
+              <input type="text" id="pago-factura" class="form-control" list="datalist-facturas" required placeholder="Ej: FC-0001-00000105" />
+            </div>
+            <div class="form-group">
+              <label for="pago-importe">Importe ($ con decimales) *</label>
+              <input type="number" step="0.01" min="0" id="pago-importe" class="form-control" required placeholder="Ej: 92500.75" />
+            </div>
+            <div class="form-group">
+              <label for="pago-fecha">Fecha de Pago *</label>
+              <input type="date" id="pago-fecha" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label for="pago-archivo">Comprobante de Pago (Subir archivo)</label>
+              <input type="file" id="pago-archivo" class="form-control" accept="image/*,.pdf" />
+              <small id="pago-archivo-label" style="color:var(--text-muted);font-size:11.5px;"></small>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn" id="btn-cancel-pago">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Guardar Pago</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="items-grid" id="pagos-list"></div>
+    </section>
+
+    <!-- 8. NOTAS -->
+    <section id="sec-notas" class="section-view">
+      <div class="section-header">
+        <div class="section-title-group">
+          <h2>📝 Notas</h2>
+          <p>Bloc de notas rápido para recordar trámites, llamadas o ajustes diarios.</p>
+        </div>
+      </div>
+
+      <div class="form-panel">
+        <h3>✍️ Nueva Nota Rápida</h3>
+        <form id="form-nota">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="nota-titulo">Título</label>
+              <input type="text" id="nota-titulo" class="form-control" placeholder="Ej: Llamar a auditoría" />
+            </div>
+            <div class="form-group full-span">
+              <label for="nota-texto">Contenido de la nota *</label>
+              <textarea id="nota-texto" class="form-control" required placeholder="Escribí acá tu recordatorio..."></textarea>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Guardar Nota</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="items-grid" id="notas-list"></div>
+    </section>
+  </main>
+
+  <!-- Datalists de apoyo para autocompletar rápido -->
+  <datalist id="datalist-integraciones"></datalist>
+  <datalist id="datalist-obras"></datalist>
+  <datalist id="datalist-docentes"></datalist>
+  <datalist id="datalist-facturas"></datalist>
+
+  <!-- =======================================================================
+       MODAL GENÉRICO PARA DETALLES, RESPALDO Y CONFIRMACIONES
+       ======================================================================= -->
+  <div class="modal-backdrop" id="app-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modal-title">Detalle</h3>
+        <button type="button" class="modal-close" id="modal-close-btn" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-footer" id="modal-footer"></div>
+    </div>
   </div>
 
-  <!-- FACTURACIÓN -->
-  <section id="facturacion" class="panel active">
-    <form id="formFactura" class="form-grid">
-      <select id="tipoComprobante" required>
-        <option value="A">Tipo A</option>
-        <option value="B">Tipo B</option>
-        <option value="C">Tipo C</option>
-      </select>
-      <input type="text" id="numeroComprobante" placeholder="Número (ej: 0001-00000123 o 123)" required />
-      <input type="text" id="afiliadoFactura" placeholder="Afiliado / Obra social" required />
-      <input type="text" id="importeFactura" inputmode="decimal" placeholder="Importe (ej: 558.345,23)" required />
-      <button type="submit" class="primary">Guardar comprobante</button>
-    </form>
-
-    <div class="total-box" id="totalFacturado">Total facturado: $ 0,00</div>
-    <div id="listaFacturas"></div>
-  </section>
-
-  <!-- INTEGRACIÓN -->
-  <section id="integracion" class="panel">
-    <form id="formAfiliado" class="form-grid">
-      <input type="text" id="nombreAfiliado" placeholder="Nombre y apellido" required />
-      <input type="text" id="obraSocialAfiliado" placeholder="Obra social" required />
-      <input type="text" id="escuelaAfiliado" placeholder="Escuela / turno" />
-      <input type="text" id="observacionesAfiliado" placeholder="Observaciones / días" />
-      <input type="url" id="fotoAfiliado" placeholder="URL de foto (opcional)" />
-      <button type="submit" class="primary">Agregar afiliado</button>
-    </form>
-
-    <div class="integracion-grid" id="listaAfiliados"></div>
-  </section>
+  <!-- Contenedor de avisos (Toast) -->
+  <div class="toast-container" id="toast-container"></div>
 
   <script>
-    const STORAGE_FACTURAS = 'app_facturas_v1';
-    const STORAGE_AFILIADOS = 'app_afiliados_v1';
-
-    let facturas = JSON.parse(localStorage.getItem(STORAGE_FACTURAS) || '[]');
-    let afiliados = JSON.parse(localStorage.getItem(STORAGE_AFILIADOS) || '[]');
-
-    function cambiarPestana(id, btn) {
-      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById(id).classList.add('active');
-      btn.classList.add('active');
-    }
-
-    // Convierte "558.345,23", "558345,23" o "558345.23" a número 558345.23
-    function parsearImporteAR(texto) {
-      if (typeof texto === 'number') return texto;
-      const limpio = String(texto).trim().replace(/\$/g, '').replace(/\s+/g, '');
-      if (!limpio) return NaN;
-
-      let normalizado = limpio;
-      if (limpio.includes(',')) {
-        normalizado = limpio.replace(/\./g, '').replace(',', '.');
-      } else if (/^\d{1,3}(\.\d{3})+$/.test(limpio)) {
-        // Si escribió miles con punto sin decimales (ej: 558.345)
-        normalizado = limpio.replace(/\./g, '');
+    /* =========================================================================
+       CONFIGURACIÓN PWA (MANIFEST DINÁMICO + INSTALACIÓN EN PC / SAMSUNG S20)
+       ========================================================================= */
+    (function setupPWA() {
+      try {
+        const manifestObj = {
+          name: "PCD — Apoyo a la Integración Escolar y Facturación",
+          short_name: "PCD",
+          description: "Gestión de integraciones escolares, facturación, obras sociales, docentes, rendición IVA y pagos.",
+          start_url: "./",
+          display: "standalone",
+          background_color: "#f5f6f2",
+          theme_color: "#556B2F",
+          icons: [
+            {
+              src: "data:image/svg+xml," + encodeURIComponent(
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#556B2F"/><text x="96" y="114" font-family="Arial,sans-serif" font-size="64" font-weight="bold" fill="#ffffff" text-anchor="middle">PCD</text></svg>'
+              ),
+              sizes: "192x192",
+              type: "image/svg+xml"
+            }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifestObj)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const linkEl = document.getElementById("pwa-manifest-link");
+        if (linkEl) linkEl.href = url;
+      } catch (e) {
+        console.warn("Manifest dinámico no disponible:", e);
       }
-      return Number(normalizado);
+    })();
+
+    let deferredInstallPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    /* =========================================================================
+       ESTADO Y PERSISTENCIA EN LOCALSTORAGE
+       ========================================================================= */
+    const STORAGE_KEY = "pcd_app_data_v1";
+
+    const DEFAULT_DATA = {
+      config: {
+        logoBase64: "",
+        backupEmail: "",
+        lastBackupDate: ""
+      },
+      integraciones: [
+        {
+          id: "int-1",
+          apellido: "González",
+          nombre: "Mateo",
+          dni: "45812390",
+          legajo: "LEG-001",
+          obraSocial: "OSEP Mendoza",
+          docente: "Pereyra Lucía",
+          escuela: "Escuela N° 1-042 José F. de San Martín",
+          estado: "Activa",
+          obs: "Acompañamiento pedagógico y adaptación curricular trimestral."
+        },
+        {
+          id: "int-2",
+          apellido: "Alcaraz",
+          nombre: "Valentina",
+          dni: "47221984",
+          legajo: "LEG-002",
+          obraSocial: "OSDE",
+          docente: " Sosa Martín",
+          escuela: "Colegio Santa María",
+          estado: "Activa",
+          obs: "Requiere informe mensual de evolución para auditoría."
+        },
+        {
+          id: "int-3",
+          apellido: "Benítez",
+          nombre: "Thiago",
+          dni: "46990112",
+          legajo: "LEG-003",
+          obraSocial: "PAMI",
+          docente: "Pereyra Lucía",
+          escuela: "Escuela N° 1-218",
+          estado: "En trámite",
+          obs: "Pendiente aprobación de renovación de horas."
+        }
+      ],
+      facturas: [
+        {
+          id: "fac-1",
+          integracion: "González Mateo",
+          numero: "FC-0001-00000101",
+          fecha: "2026-11-05",
+          periodo: "Noviembre 2026",
+          obraSocial: "OSEP Mendoza",
+          importe: 185450.50,
+          ivaPorc: 21,
+          estado: "Cobrada",
+          detalle: "Prestación apoyo a la integración escolar — Noviembre."
+        },
+        {
+          id: "fac-2",
+          integracion: "Alcaraz Valentina",
+          numero: "FC-0001-00000102",
+          fecha: "2026-11-12",
+          periodo: "Noviembre 2026",
+          obraSocial: "OSDE",
+          importe: 214800.25,
+          ivaPorc: 10.5,
+          estado: "Presentada",
+          detalle: "Módulo mensual de integración escolar."
+        },
+        {
+          id: "fac-3",
+          integracion: "Benítez Thiago",
+          numero: "FC-0001-00000103",
+          fecha: "2026-12-03",
+          periodo: "Diciembre 2026",
+          obraSocial: "PAMI",
+          importe: 162000.00,
+          ivaPorc: 21,
+          estado: "Pendiente",
+          detalle: "Comprobante correspondiente a diciembre."
+        }
+      ],
+      obrasSociales: [
+        {
+          id: "os-1",
+          nombre: "OSEP Mendoza",
+          mail: "integracion.prestadores@osep.mendoza.gov.ar",
+          telefono: "261-4497500",
+          web: "https://osep.mendoza.gov.ar",
+          obs: "Presentar planilla firmada y constancia de asistencia del mes."
+        },
+        {
+          id: "os-2",
+          nombre: "OSDE",
+          mail: "discapacidad.cuyo@osde.com.ar",
+          telefono: "0810-555-6733",
+          web: "https://www.osde.com.ar",
+          obs: "Carga digital en portal de prestadores antes del día 10."
+        }
+      ],
+      docentes: [
+        {
+          id: "doc-1",
+          nombre: "Pereyra Lucía",
+          apoyoA: "González Mateo",
+          escuela: "Escuela N° 1-042",
+          dias: "Lun, Mié y Vie",
+          horario: "08:00 a 12:00 hs",
+          acuerdo: "$ 9.200,00 por jornada / liquidación mensual",
+          contacto: "261-5550192"
+        },
+        {
+          id: "doc-2",
+          nombre: "Sosa Martín",
+          apoyoA: "Alcaraz Valentina",
+          escuela: "Colegio Santa María",
+          dias: "Mar y Jue",
+          horario: "13:30 a 17:30 hs",
+          acuerdo: "55% del módulo abonado por obra social",
+          contacto: "261-5550844"
+        }
+      ],
+      pagosDocentes: [
+        {
+          id: "pag-1",
+          apellidoNombre: "Pereyra Lucía",
+          periodo: "Noviembre 2026",
+          facturaAPagar: "FC-0001-00000101",
+          importe: 110400.50,
+          fechaPago: "2026-11-28",
+          comprobanteNombre: "transferencia_lucia_nov.pdf",
+          comprobanteTipo: "application/pdf",
+          comprobanteData: ""
+        }
+      ],
+      notas: [
+        {
+          id: "not-1",
+          titulo: "Control correlativo de facturas",
+          texto: "Revisar numeración de comprobantes de diciembre antes de enviar rendición.",
+          fecha: "2026-12-09"
+        }
+      ]
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_DATA);
+        const parsed = JSON.parse(raw);
+        return {
+          config: { ...DEFAULT_DATA.config, ...(parsed.config || {}) },
+          integraciones: Array.isArray(parsed.integraciones) ? parsed.integraciones : [],
+          facturas: Array.isArray(parsed.facturas) ? parsed.facturas : [],
+          obrasSociales: Array.isArray(parsed.obrasSociales) ? parsed.obrasSociales : [],
+          docentes: Array.isArray(parsed.docentes) ? parsed.docentes : [],
+          pagosDocentes: Array.isArray(parsed.pagosDocentes) ? parsed.pagosDocentes : [],
+          notas: Array.isArray(parsed.notas) ? parsed.notas : []
+        };
+      } catch (err) {
+        console.error("Error leyendo estado:", err);
+        return structuredClone(DEFAULT_DATA);
+      }
     }
 
-    function formatearImporteAR(numero) {
-      return (Number(numero) || 0).toLocaleString('es-AR', {
+    let appState = loadState();
+
+    function saveState(silent = false) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        refreshDatalists();
+        if (!silent) renderCurrentSection();
+      } catch (err) {
+        console.error("Error guardando estado:", err);
+        showToast("⚠️ No se pudo guardar en el almacenamiento local (posible falta de espacio).");
+      }
+    }
+
+    /* =========================================================================
+       UTILIDADES DE FORMATO (ARGENTINA / DECIMALES / CORRELATIVO)
+       ========================================================================= */
+    function formatMoney(num) {
+      const n = Number(num);
+      if (!Number.isFinite(n)) return "$ 0,00";
+      return "$ " + n.toLocaleString("es-AR", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
       });
     }
 
-    // Extrae punto de venta y número correlativo para ordenar de menor a mayor
-    function claveCorrelativa(numStr) {
-      const texto = String(numStr || '').trim();
-      const partes = texto.split('-');
-      if (partes.length >= 2) {
-        const pv = parseInt(partes[0].replace(/\D/g, ''), 10) || 0;
-        const nro = parseInt(partes.slice(1).join('').replace(/\D/g, ''), 10) || 0;
-        return { pv, nro };
-      }
-      const soloDigitos = texto.replace(/\D/g, '');
-      return { pv: 0, nro: soloDigitos ? parseInt(soloDigitos, 10) : 0 };
+    function formatDateAR(isoDate) {
+      if (!isoDate) return "—";
+      const parts = String(isoDate).split("-");
+      if (parts.length === 3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
+      return isoDate;
     }
 
-    const inputImporte = document.getElementById('importeFactura');
-    inputImporte.addEventListener('blur', () => {
-      const valor = parsearImporteAR(inputImporte.value);
-      if (!Number.isNaN(valor) && inputImporte.value.trim() !== '') {
-        inputImporte.value = formatearImporteAR(valor);
-      }
+    function escapeHTML(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function uid(prefix = "id") {
+      return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    /**
+     * Extrae la clave correlativa de un número de factura/comprobante.
+     * Si contiene dígitos (ej. FC-0001-00000105), toma la parte numérica principal
+     * y desempata de forma natural por texto para un orden correlativo real.
+     */
+    function extractCorrelativeKey(nroStr) {
+      const s = String(nroStr || "").trim();
+      const digitsMatch = s.match(/(\d+)(?!.*\d)/) || s.match(/(\d+)/);
+      const numVal = digitsMatch ? parseInt(digitsMatch[1], 10) : Number.MAX_SAFE_INTEGER;
+      return { numVal, raw: s.toLowerCase() };
+    }
+
+    function showToast(message) {
+      const container = document.getElementById("toast-container");
+      if (!container) return;
+      const item = document.createElement("div");
+      item.className = "toast-item";
+      item.textContent = message;
+      container.appendChild(item);
+      setTimeout(() => {
+        item.style.opacity = "0";
+        item.style.transition = "opacity 0.2s ease";
+        setTimeout(() => item.remove(), 220);
+      }, 2800);
+    }
+
+    /* =========================================================================
+       MODAL GENÉRICO
+       ========================================================================= */
+    const modalBackdrop = document.getElementById("app-modal");
+    const modalTitleEl = document.getElementById("modal-title");
+    const modalBodyEl = document.getElementById("modal-body");
+    const modalFooterEl = document.getElementById("modal-footer");
+
+    function openModal({ title, bodyHTML, buttons = [] }) {
+      modalTitleEl.textContent = title || "Detalle";
+      modalBodyEl.innerHTML = bodyHTML || "";
+      modalFooterEl.innerHTML = "";
+
+      buttons.forEach((btnCfg) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = `btn ${btnCfg.className || ""}`.trim();
+        b.textContent = btnCfg.label;
+        b.addEventListener("click", () => {
+          if (typeof btnCfg.onClick === "function") btnCfg.onClick();
+        });
+        modalFooterEl.appendChild(b);
+      });
+
+      modalBackdrop.classList.add("open");
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.remove("open");
+    }
+
+    document.getElementById("modal-close-btn").addEventListener("click", closeModal);
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) closeModal();
     });
 
-    function borrarFactura(id) {
-      facturas = facturas.filter(f => f.id !== id);
-      localStorage.setItem(STORAGE_FACTURAS, JSON.stringify(facturas));
-      renderFacturas();
+    /* =========================================================================
+       ENCABEZADO: LOGO, CUENTA DE RESPALDO E INSTALAR APP
+       ========================================================================= */
+    function renderHeaderConfig() {
+      const logoImg = document.getElementById("header-logo-img");
+      const logoFallback = document.getElementById("header-logo-fallback");
+      if (appState.config.logoBase64) {
+        logoImg.src = appState.config.logoBase64;
+        logoImg.style.display = "block";
+        logoFallback.style.display = "none";
+      } else {
+        logoImg.style.display = "none";
+        logoFallback.style.display = "block";
+      }
+
+      const pill = document.getElementById("header-backup-status");
+      if (appState.config.backupEmail) {
+        pill.textContent = `☁️ ${appState.config.backupEmail}`;
+        pill.title = `Cuenta de respaldo: ${appState.config.backupEmail}`;
+      } else {
+        pill.textContent = "☁️ Sin cuenta respaldo";
+        pill.title = "Configurá una cuenta de respaldo";
+      }
     }
 
-    function renderFacturas() {
-      const ordenadas = [...facturas].sort((a, b) => {
-        const cmpTipo = (a.tipo || '').localeCompare(b.tipo || '', 'es');
-        if (cmpTipo !== 0) return cmpTipo;
-
-        const ca = claveCorrelativa(a.numero);
-        const cb = claveCorrelativa(b.numero);
-        if (ca.pv !== cb.pv) return ca.pv - cb.pv;
-        return ca.nro - cb.nro;
-      });
-
-      const contenedor = document.getElementById('listaFacturas');
-      contenedor.innerHTML = '';
-
-      let sumaTotal = 0;
-
-      ordenadas.forEach(f => {
-        sumaTotal += Number(f.importe) || 0;
-        const div = document.createElement('div');
-        div.className = 'factura-item';
-        div.innerHTML = `
-          <div>
-            <strong>Tipo ${f.tipo}</strong> · N° ${f.numero}<br>
-            <small>${f.afiliado}</small>
-          </div>
-          <div style="display:flex; align-items:center; gap:8px;">
-            <strong>$ ${formatearImporteAR(f.importe)}</strong>
-            <button type="button" class="btn-borrar" onclick="borrarFactura(${f.id})">✕</button>
-          </div>
-        `;
-        contenedor.appendChild(div);
-      });
-
-      document.getElementById('totalFacturado').textContent =
-        `Total facturado: $ ${formatearImporteAR(sumaTotal)}`;
+    const inputLogoFile = document.getElementById("input-logo-file");
+    function triggerLogoUpload() {
+      inputLogoFile.click();
     }
 
-    document.getElementById('formFactura').addEventListener('submit', e => {
-      e.preventDefault();
-      const tipo = document.getElementById('tipoComprobante').value;
-      const numero = document.getElementById('numeroComprobante').value.trim();
-      const afiliado = document.getElementById('afiliadoFactura').value.trim();
-      const importeRaw = document.getElementById('importeFactura').value;
-      const importe = parsearImporteAR(importeRaw);
+    document.getElementById("btn-upload-logo").addEventListener("click", triggerLogoUpload);
+    document.getElementById("header-logo-box").addEventListener("click", triggerLogoUpload);
 
-      if (Number.isNaN(importe)) {
-        alert('Revisá el importe ingresado (ej: 558.345,23).');
+    inputLogoFile.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (file.size > 2 * 1024 * 1024) {
+        showToast("⚠️ Elegí una imagen de menos de 2 MB para el logo.");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        appState.config.logoBase64 = String(reader.result || "");
+        saveState(true);
+        renderHeaderConfig();
+        showToast("✅ Logo actualizado correctamente.");
+      };
+      reader.readAsDataURL(file);
+      e.target.value = "";
+    });
+
+    function exportJSONBackup() {
+      appState.config.lastBackupDate = new Date().toISOString();
+      saveState(true);
+      renderHeaderConfig();
+      const jsonStr = JSON.stringify(appState, null, 2);
+      const blob = new Blob([jsonStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const stamp = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `respaldo-pcd-${stamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast("💾 Copia de seguridad JSON descargada.");
+    }
+
+    document.getElementById("btn-quick-backup").addEventListener("click", exportJSONBackup);
+
+    document.getElementById("btn-open-backup").addEventListener("click", () => {
+      openModal({
+        title: "☁️ Cuenta de Respaldo y Copia de Seguridad",
+        bodyHTML: `
+          <div class="form-group" style="margin-bottom:14px;">
+            <label for="cfg-backup-email">Cuenta / Correo de Respaldo</label>
+            <input type="email" id="cfg-backup-email" class="form-control" value="${escapeHTML(appState.config.backupEmail || "")}" placeholder="Ej: pela.integraciones@gmail.com" />
+            <small style="color:var(--text-muted);font-size:12px;">
+              Guardá tu cuenta de respaldo y descargá/importá tu archivo JSON cuando pases datos entre tu compu y tu Samsung S20.
+            </small>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;">
+            <button type="button" class="btn btn-secondary" id="modal-btn-export">⬇️ Exportar Respaldo (.JSON)</button>
+            <label class="btn" style="cursor:pointer;">
+              ⬆️ Importar Respaldo (.JSON)
+              <input type="file" id="modal-input-import" accept=".json,application/json" style="display:none;" />
+            </label>
+          </div>
+        `,
+        buttons: [
+          { label: "Cerrar", className: "", onClick: closeModal },
+          {
+            label: "Guardar Cuenta",
+            className: "btn-primary",
+            onClick: () => {
+              const emailVal = (document.getElementById("cfg-backup-email").value || "").trim();
+              appState.config.backupEmail = emailVal;
+              saveState(true);
+              renderHeaderConfig();
+              closeModal();
+              showToast(emailVal ? `☁️ Cuenta de respaldo guardada: ${emailVal}` : "Cuenta de respaldo limpiada.");
+            }
+          }
+        ]
+      });
+
+      setTimeout(() => {
+        const expBtn = document.getElementById("modal-btn-export");
+        const impInp = document.getElementById("modal-input-import");
+        if (expBtn) expBtn.addEventListener("click", exportJSONBackup);
+        if (impInp) {
+          impInp.addEventListener("change", (ev) => {
+            const f = ev.target.files && ev.target.files[0];
+            if (!f) return;
+            const r = new FileReader();
+            r.onload = () => {
+              try {
+                const imported = JSON.parse(String(r.result || "{}"));
+                if (!imported || typeof imported !== "object") throw new Error("JSON inválido");
+                appState = {
+                  config: { ...DEFAULT_DATA.config, ...(imported.config || {}) },
+                  integraciones: Array.isArray(imported.integraciones) ? imported.integraciones : [],
+                  facturas: Array.isArray(imported.facturas) ? imported.facturas : [],
+                  obrasSociales: Array.isArray(imported.obrasSociales) ? imported.obrasSociales : [],
+                  docentes: Array.isArray(imported.docentes) ? imported.docentes : [],
+                  pagosDocentes: Array.isArray(imported.pagosDocentes) ? imported.pagosDocentes : [],
+                  notas: Array.isArray(imported.notas) ? imported.notas : []
+                };
+                saveState(false);
+                renderHeaderConfig();
+                closeModal();
+                showToast("✅ Respaldo importado con éxito.");
+              } catch (err) {
+                showToast("⚠️ El archivo seleccionado no tiene un formato de respaldo válido.");
+              }
+            };
+            r.readAsText(f);
+          });
+        }
+      }, 20);
+    });
+
+    document.getElementById("btn-install-app").addEventListener("click", async () => {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        if (choice && choice.outcome === "accepted") {
+          showToast("📲 ¡PCD instalada en tu dispositivo!");
+        }
         return;
       }
 
-      facturas.push({ id: Date.now(), tipo, numero, afiliado, importe });
-      localStorage.setItem(STORAGE_FACTURAS, JSON.stringify(facturas));
-      e.target.reset();
-      renderFacturas();
+      openModal({
+        title: "📲 Instalar PCD en PC o Samsung S20",
+        bodyHTML: `
+          <p style="margin-top:0;">Podés tener <strong>PCD</strong> como acceso directo tipo app tanto en la computadora como en tu Samsung S20:</p>
+          <div style="background:var(--olive-soft);padding:12px;border-radius:10px;margin-bottom:10px;">
+            <strong>📱 En Samsung S20 (Chrome / Samsung Internet):</strong>
+            <ol style="margin:6px 0 0;padding-left:18px;font-size:13.5px;">
+              <li>Tocá el menú de los tres puntos (<strong>⋮</strong>) arriba a la derecha.</li>
+              <li>Elegí <strong>"Agregar a la pantalla de inicio"</strong> o <strong>"Instalar aplicación"</strong>.</li>
+            </ol>
+          </div>
+          <div style="background:var(--bg-subtle);padding:12px;border-radius:10px;border:1px solid var(--border-color);">
+            <strong>💻 En Computadora (Chrome / Edge):</strong>
+            <p style="margin:6px 0 0;font-size:13.5px;">
+              Hacé click en el ícono de <strong>Instalar</strong> en la barra de direcciones o en el menú del navegador → <em>Instalar PCD</em>.
+            </p>
+          </div>
+        `,
+        buttons: [{ label: "Entendido", className: "btn-primary", onClick: closeModal }]
+      });
     });
 
-    function borrarAfiliado(event, id) {
-      event.stopPropagation();
-      afiliados = afiliados.filter(a => a.id !== id);
-      localStorage.setItem(STORAGE_AFILIADOS, JSON.stringify(afiliados));
-      renderAfiliados();
+    /* =========================================================================
+       NAVEGACIÓN ENTRE SECCIONES
+       ========================================================================= */
+    let currentSection = "inicio";
+
+    function navigateTo(sectionKey) {
+      currentSection = sectionKey;
+      document.querySelectorAll("#main-nav .nav-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.section === sectionKey);
+      });
+      document.querySelectorAll(".section-view").forEach((sec) => {
+        sec.classList.toggle("active", sec.id === `sec-${sectionKey}`);
+      });
+      renderCurrentSection();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function renderAfiliados() {
-      const contenedor = document.getElementById('listaAfiliados');
-      contenedor.innerHTML = '';
+    document.querySelectorAll("#main-nav .nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => navigateTo(btn.dataset.section));
+    });
 
-      afiliados.forEach(af => {
-        const card = document.createElement('div');
-        card.className = 'card-afiliado';
-        card.onclick = () => card.classList.toggle('abierta');
+    document.querySelectorAll("[data-goto]").forEach((tile) => {
+      tile.addEventListener("click", () => navigateTo(tile.dataset.goto));
+    });
 
-        const iniciales = (af.nombre || '?')
-          .split(' ')
-          .slice(0, 2)
-          .map(p => p[0])
-          .join('')
-          .toUpperCase();
+    function refreshDatalists() {
+      const dlInt = document.getElementById("datalist-integraciones");
+      const dlOs = document.getElementById("datalist-obras");
+      const dlDoc = document.getElementById("datalist-docentes");
+      const dlFac = document.getElementById("datalist-facturas");
 
-        const avatarHtml = af.foto
-          ? `<img class="avatar" src="${af.foto}" alt="${af.nombre}">`
-          : `<div class="avatar">${iniciales}</div>`;
+      if (dlInt) {
+        dlInt.innerHTML = appState.integraciones
+          .map((i) => `<option value="${escapeHTML(`${i.apellido} ${i.nombre}`.trim())}"></option>`)
+          .join("");
+      }
+      if (dlOs) {
+        dlOs.innerHTML = appState.obrasSociales
+          .map((o) => `<option value="${escapeHTML(o.nombre)}"></option>`)
+          .join("");
+      }
+      if (dlDoc) {
+        dlDoc.innerHTML = appState.docentes
+          .map((d) => `<option value="${escapeHTML(d.nombre)}"></option>`)
+          .join("");
+      }
+      if (dlFac) {
+        dlFac.innerHTML = appState.facturas
+          .map((f) => `<option value="${escapeHTML(f.numero)}"></option>`)
+          .join("");
+      }
+    }
 
-        card.innerHTML = `
-          <div class="card-header">
-            ${avatarHtml}
-            <div class="nombre-afiliado">${af.nombre}</div>
-          </div>
-          <div class="detalle-afiliado">
-            <div><strong>Obra social:</strong> ${af.obraSocial || '-'}</div>
-            <div><strong>Escuela / Turno:</strong> ${af.escuela || '-'}</div>
-            <div><strong>Observaciones:</strong> ${af.observaciones || '-'}</div>
-            <div class="acciones-card">
-              <button type="button" class="btn-borrar" onclick="borrarAfiliado(event, ${af.id})">Eliminar ficha</button>
-            </div>
-          </div>
-        `;
-        contenedor.appendChild(card);
+    /* =========================================================================
+       1. RENDER INICIO (PANEL PRINCIPAL)
+       ========================================================================= */
+    function renderInicio() {
+      const totalFacturado = appState.facturas.reduce((acc, f) => acc + (Number(f.importe) || 0), 0);
+      const totalIva = appState.facturas.reduce((acc, f) => {
+        const imp = Number(f.importe) || 0;
+        const porc = Number(f.ivaPorc) || 0;
+        const neto = porc > 0 ? imp / (1 + porc / 100) : imp;
+        return acc + (imp - neto);
+      }, 0);
+      const totalPagosDoc = appState.pagosDocentes.reduce((acc, p) => acc + (Number(p.importe) || 0), 0);
+
+      document.getElementById("inicio-kpis").innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-label">Integraciones</div>
+          <div class="kpi-value">${appState.integraciones.length}</div>
+          <div class="kpi-sub">Legajos registrados</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Facturación Total</div>
+          <div class="kpi-value">${formatMoney(totalFacturado)}</div>
+          <div class="kpi-sub">${appState.facturas.length} comprobantes</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Rendición IVA Estimada</div>
+          <div class="kpi-value">${formatMoney(totalIva)}</div>
+          <div class="kpi-sub">IVA contenido en comprobantes</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Pagos Docentes</div>
+          <div class="kpi-value">${formatMoney(totalPagosDoc)}</div>
+          <div class="kpi-sub">${appState.pagosDocentes.length} pagos cargados</div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       2. RENDER INTEGRACIONES (TARJETAS COMPACTAS + DETALLE INDIVIDUAL AL TOCAR)
+       ========================================================================= */
+    const panelFormInteg = document.getElementById("panel-form-integ");
+    const formInteg = document.getElementById("form-integ");
+
+    function resetIntegForm() {
+      formInteg.reset();
+      document.getElementById("integ-id").value = "";
+      document.getElementById("title-form-integ").textContent = "➕ Cargar Integración";
+      panelFormInteg.style.display = "none";
+    }
+
+    document.getElementById("btn-toggle-form-integ").addEventListener("click", () => {
+      const isHidden = panelFormInteg.style.display === "none";
+      resetIntegForm();
+      if (isHidden) panelFormInteg.style.display = "block";
+    });
+    document.getElementById("btn-cancel-integ").addEventListener("click", resetIntegForm);
+
+    formInteg.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const idVal = document.getElementById("integ-id").value;
+      const item = {
+        id: idVal || uid("int"),
+        apellido: document.getElementById("integ-apellido").value.trim(),
+        nombre: document.getElementById("integ-nombre").value.trim(),
+        dni: document.getElementById("integ-dni").value.trim(),
+        legajo: document.getElementById("integ-legajo").value.trim(),
+        obraSocial: document.getElementById("integ-obra-social").value.trim(),
+        docente: document.getElementById("integ-docente").value.trim(),
+        escuela: document.getElementById("integ-escuela").value.trim(),
+        estado: document.getElementById("integ-estado").value,
+        obs: document.getElementById("integ-obs").value.trim()
+      };
+
+      if (idVal) {
+        const idx = appState.integraciones.findIndex((x) => x.id === idVal);
+        if (idx !== -1) appState.integraciones[idx] = item;
+        showToast("✅ Legajo actualizado.");
+      } else {
+        appState.integraciones.push(item);
+        showToast("✅ Integración agregada.");
+      }
+      resetIntegForm();
+      saveState();
+    });
+
+    function openIntegracionDetail(item) {
+      openModal({
+        title: `🧩 Legajo: ${item.apellido}, ${item.nombre}`,
+        bodyHTML: `
+          <div class="detail-kv"><div class="k">Apellido y Nombre</div><div class="v"><strong>${escapeHTML(item.apellido)} ${escapeHTML(item.nombre)}</strong></div></div>
+          <div class="detail-kv"><div class="k">DNI</div><div class="v">${escapeHTML(item.dni || "—")}</div></div>
+          <div class="detail-kv"><div class="k">N° de Legajo</div><div class="v">${escapeHTML(item.legajo || "—")}</div></div>
+          <div class="detail-kv"><div class="k">Obra Social</div><div class="v">${escapeHTML(item.obraSocial || "—")}</div></div>
+          <div class="detail-kv"><div class="k">Docente</div><div class="v">${escapeHTML(item.docente || "—")}</div></div>
+          <div class="detail-kv"><div class="k">Escuela</div><div class="v">${escapeHTML(item.escuela || "—")}</div></div>
+          <div class="detail-kv"><div class="k">Estado</div><div class="v"><span class="badge-tag">${escapeHTML(item.estado || "Activa")}</span></div></div>
+          <div class="detail-kv"><div class="k">Observaciones</div><div class="v">${escapeHTML(item.obs || "Sin observaciones.")}</div></div>
+        `,
+        buttons: [
+          {
+            label: "🗑️ Borrar",
+            className: "btn-danger",
+            onClick: () => {
+              appState.integraciones = appState.integraciones.filter((x) => x.id !== item.id);
+              saveState();
+              closeModal();
+              showToast("🗑️ Legajo eliminado.");
+            }
+          },
+          {
+            label: "✏️ Editar",
+            className: "btn-secondary",
+            onClick: () => {
+              closeModal();
+              document.getElementById("integ-id").value = item.id;
+              document.getElementById("integ-apellido").value = item.apellido || "";
+              document.getElementById("integ-nombre").value = item.nombre || "";
+              document.getElementById("integ-dni").value = item.dni || "";
+              document.getElementById("integ-legajo").value = item.legajo || "";
+              document.getElementById("integ-obra-social").value = item.obraSocial || "";
+              document.getElementById("integ-docente").value = item.docente || "";
+              document.getElementById("integ-escuela").value = item.escuela || "";
+              document.getElementById("integ-estado").value = item.estado || "Activa";
+              document.getElementById("integ-obs").value = item.obs || "";
+              document.getElementById("title-form-integ").textContent = "✏️ Editar Integración";
+              panelFormInteg.style.display = "block";
+              panelFormInteg.scrollIntoView({ behavior: "smooth" });
+            }
+          },
+          { label: "Cerrar", className: "btn-primary", onClick: closeModal }
+        ]
       });
     }
 
-    document.getElementById('formAfiliado').addEventListener('submit', e => {
+    function renderIntegraciones() {
+      const q = (document.getElementById("integ-search").value || "").trim().toLowerCase();
+      const sortMode = document.getElementById("integ-sort").value;
+
+      let list = appState.integraciones.filter((item) => {
+        if (!q) return true;
+        const ape = (item.apellido || "").toLowerCase();
+        const nom = (item.nombre || "").toLowerCase();
+        const dni = (item.dni || "").toLowerCase();
+        return ape.includes(q) || nom.includes(q) || dni.includes(q);
+      });
+
+      list = [...list].sort((a, b) => {
+        if (sortMode === "alfabetico") {
+          const fullA = `${a.nombre || ""} ${a.apellido || ""}`.trim().toLowerCase();
+          const fullB = `${b.nombre || ""} ${b.apellido || ""}`.trim().toLowerCase();
+          return fullA.localeCompare(fullB, "es");
+        }
+        if (sortMode === "apellido-desc") {
+          const apeA = `${a.apellido || ""} ${a.nombre || ""}`.trim().toLowerCase();
+          const apeB = `${b.apellido || ""} ${b.nombre || ""}`.trim().toLowerCase();
+          return apeB.localeCompare(apeA, "es");
+        }
+        const apeA = `${a.apellido || ""} ${a.nombre || ""}`.trim().toLowerCase();
+        const apeB = `${b.apellido || ""} ${b.nombre || ""}`.trim().toLowerCase();
+        return apeA.localeCompare(apeB, "es");
+      });
+
+      const container = document.getElementById("integraciones-list");
+      if (!list.length) {
+        container.innerHTML = `<div class="empty-state">No hay integraciones que coincidan con el filtro.</div>`;
+        return;
+      }
+
+      container.innerHTML = "";
+      list.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "integ-card-compact";
+        card.tabIndex = 0;
+        card.setAttribute("role", "button");
+        card.setAttribute("aria-label", `Ver legajo de ${item.apellido} ${item.nombre}`);
+        card.innerHTML = `
+          <div class="integ-card-top">
+            <span class="integ-name">${escapeHTML(item.apellido)}, ${escapeHTML(item.nombre)}</span>
+            <span class="integ-dni">DNI ${escapeHTML(item.dni || "—")}</span>
+          </div>
+          <div class="integ-meta-line">
+            <span>${escapeHTML(item.obraSocial || "Sin OS")}</span>
+            <span>${escapeHTML(item.estado || "Activa")}</span>
+          </div>
+        `;
+        card.addEventListener("click", () => openIntegracionDetail(item));
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openIntegracionDetail(item);
+          }
+        });
+        container.appendChild(card);
+      });
+    }
+
+    document.getElementById("integ-search").addEventListener("input", renderIntegraciones);
+    document.getElementById("integ-sort").addEventListener("change", renderIntegraciones);
+
+    /* =========================================================================
+       3. RENDER FACTURACIÓN
+       - Orden correlativo de números de facturas/comprobantes
+       - Primera vista: nombre de integración y número de comprobante
+       - Click/toque abre detalle completo; mantiene Editar y Borrar
+       ========================================================================= */
+    const panelFormFact = document.getElementById("panel-form-fact");
+    const formFact = document.getElementById("form-fact");
+
+    function resetFactForm() {
+      formFact.reset();
+      document.getElementById("fact-id").value = "";
+      document.getElementById("fact-fecha").value = new Date().toISOString().slice(0, 10);
+      document.getElementById("fact-iva-porc").value = "21";
+      document.getElementById("title-form-fact").textContent = "➕ Cargar Factura / Comprobante";
+      panelFormFact.style.display = "none";
+    }
+
+    document.getElementById("btn-toggle-form-fact").addEventListener("click", () => {
+      const isHidden = panelFormFact.style.display === "none";
+      resetFactForm();
+      if (isHidden) panelFormFact.style.display = "block";
+    });
+    document.getElementById("btn-cancel-fact").addEventListener("click", resetFactForm);
+
+    formFact.addEventListener("submit", (e) => {
       e.preventDefault();
-      const nuevo = {
-        id: Date.now(),
-        nombre: document.getElementById('nombreAfiliado').value.trim(),
-        obraSocial: document.getElementById('obraSocialAfiliado').value.trim(),
-        escuela: document.getElementById('escuelaAfiliado').value.trim(),
-        observaciones: document.getElementById('observacionesAfiliado').value.trim(),
-        foto: document.getElementById('fotoAfiliado').value.trim()
+      const idVal = document.getElementById("fact-id").value;
+      const item = {
+        id: idVal || uid("fac"),
+        integracion: document.getElementById("fact-integracion").value.trim(),
+        numero: document.getElementById("fact-numero").value.trim(),
+        fecha: document.getElementById("fact-fecha").value,
+        periodo: document.getElementById("fact-periodo").value.trim(),
+        obraSocial: document.getElementById("fact-obra-social").value.trim(),
+        importe: parseFloat(document.getElementById("fact-importe").value) || 0,
+        ivaPorc: parseFloat(document.getElementById("fact-iva-porc").value) || 0,
+        estado: document.getElementById("fact-estado").value,
+        detalle: document.getElementById("fact-detalle").value.trim()
       };
 
-      afiliados.push(nuevo);
-      localStorage.setItem(STORAGE_AFILIADOS, JSON.stringify(afiliados));
-      e.target.reset();
-      renderAfiliados();
+      if (idVal) {
+        const idx = appState.facturas.findIndex((x) => x.id === idVal);
+        if (idx !== -1) appState.facturas[idx] = item;
+        showToast("✅ Comprobante actualizado.");
+      } else {
+        appState.facturas.push(item);
+        showToast("✅ Comprobante guardado.");
+      }
+      resetFactForm();
+      saveState();
     });
 
-    renderFacturas();
-    renderAfiliados();
+    function startEditFactura(fac) {
+      document.getElementById("fact-id").value = fac.id;
+      document.getElementById("fact-integracion").value = fac.integracion || "";
+      document.getElementById("fact-numero").value = fac.numero || "";
+      document.getElementById("fact-fecha").value = fac.fecha || "";
+      document.getElementById("fact-periodo").value = fac.periodo || "";
+      document.getElementById("fact-obra-social").value = fac.obraSocial || "";
+      document.getElementById("fact-importe").value = fac.importe ?? "";
+      document.getElementById("fact-iva-porc").value = String(fac.ivaPorc ?? 21);
+      document.getElementById("fact-estado").value = fac.estado || "Pendiente";
+      document.getElementById("fact-detalle").value = fac.detalle || "";
+      document.getElementById("title-form-fact").textContent = "✏️ Editar Comprobante";
+      panelFormFact.style.display = "block";
+      panelFormFact.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function confirmDeleteFactura(fac) {
+      openModal({
+        title: "🗑️ Confirmar Borrado",
+        bodyHTML: `<p>¿Seguro que querés borrar el comprobante <strong>${escapeHTML(fac.numero)}</strong> de <strong>${escapeHTML(fac.integracion)}</strong>?</p>`,
+        buttons: [
+          { label: "Cancelar", className: "", onClick: closeModal },
+          {
+            label: "Sí, Borrar",
+            className: "btn-danger",
+            onClick: () => {
+              appState.facturas = appState.facturas.filter((x) => x.id !== fac.id);
+              saveState();
+              closeModal();
+              showToast("🗑️ Comprobante borrado.");
+            }
+          }
+        ]
+      });
+    }
+
+    function openFacturaDetail(fac) {
+      openModal({
+        title: `🧾 Comprobante ${fac.numero}`,
+        bodyHTML: `
+          <div class="detail-kv"><div class="k">Integración</div><div class="v"><strong>${escapeHTML(fac.integracion)}</strong></div></div>
+          <div class="detail-kv"><div class="k">N° Comprobante</div><div class="v">${escapeHTML(fac.numero)}</div></div>
+          <div class="detail-kv"><div class="k">Fecha</div><div class="v">${formatDateAR(fac.fecha)}</div></div>
+          <div class="detail-kv"><div class="k">Período</div><div class="v">${escapeHTML(fac.periodo || "—")}</div></div>
+          <div class="detail-kv"><div class="k">Obra Social</div><div class="v">${escapeHTML(fac.obraSocial || "—")}</div></div>
+          <div class="detail-kv"><div class="k">Importe Total</div><div class="v"><strong>${formatMoney(fac.importe)}</strong></div></div>
+          <div class="detail-kv"><div class="k">Alícuota IVA</div><div class="v">${escapeHTML(String(fac.ivaPorc ?? 21))}%</div></div>
+          <div class="detail-kv"><div class="k">Estado</div><div class="v"><span class="badge-tag">${escapeHTML(fac.estado || "Pendiente")}</span></div></div>
+          <div class="detail-kv"><div class="k">Detalle</div><div class="v">${escapeHTML(fac.detalle || "Sin detalle adicional.")}</div></div>
+        `,
+        buttons: [
+          { label: "Cerrar", className: "btn-primary", onClick: closeModal }
+        ]
+      });
+    }
+
+    function renderFacturas() {
+      const q = (document.getElementById("fact-search").value || "").trim().toLowerCase();
+      const sortOrder = document.getElementById("fact-sort").value;
+
+      let list = appState.facturas.filter((f) => {
+        if (!q) return true;
+        return (f.integracion || "").toLowerCase().includes(q) || (f.numero || "").toLowerCase().includes(q);
+      });
+
+      list = [...list].sort((a, b) => {
+        const ka = extractCorrelativeKey(a.numero);
+        const kb = extractCorrelativeKey(b.numero);
+        let cmp = 0;
+        if (ka.numVal !== kb.numVal) {
+          cmp = ka.numVal - kb.numVal;
+        } else {
+          cmp = ka.raw.localeCompare(kb.raw, "es", { numeric: true });
+        }
+        return sortOrder === "correlativo-desc" ? -cmp : cmp;
+      });
+
+      const container = document.getElementById("facturas-list");
+      if (!list.length) {
+        container.innerHTML = `<div class="empty-state">No hay comprobantes para mostrar.</div>`;
+        return;
+      }
+
+      container.innerHTML = "";
+      list.forEach((fac) => {
+        const card = document.createElement("div");
+        card.className = "factura-card";
+
+        const clickArea = document.createElement("div");
+        clickArea.className = "factura-click-area";
+        clickArea.innerHTML = `
+          <span class="factura-nro">N° ${escapeHTML(fac.numero)}</span>
+          <div class="factura-integ-title">${escapeHTML(fac.integracion)}</div>
+        `;
+        clickArea.addEventListener("click", () => openFacturaDetail(fac));
+
+        const actions = document.createElement("div");
+        actions.className = "factura-card-actions";
+
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "btn btn-secondary btn-sm";
+        editBtn.textContent = "✏️ Editar";
+        editBtn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          startEditFactura(fac);
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn btn-danger btn-sm";
+        delBtn.textContent = "🗑️ Borrar";
+        delBtn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          confirmDeleteFactura(fac);
+        });
+
+        actions.appendChild(editBtn);
+        actions.appendChild(delBtn);
+
+        card.appendChild(clickArea);
+        card.appendChild(actions);
+        container.appendChild(card);
+      });
+    }
+
+    document.getElementById("fact-search").addEventListener("input", renderFacturas);
+    document.getElementById("fact-sort").addEventListener("change", renderFacturas);
+
+    /* =========================================================================
+       4. RENDER OBRAS SOCIALES (MAIL, TELÉFONO, WEB, OBSERVACIONES)
+       ========================================================================= */
+    const panelFormOs = document.getElementById("panel-form-os");
+    const formOs = document.getElementById("form-os");
+
+    function resetOsForm() {
+      formOs.reset();
+      document.getElementById("os-id").value = "";
+      document.getElementById("title-form-os").textContent = "➕ Cargar Obra Social";
+      panelFormOs.style.display = "none";
+    }
+
+    document.getElementById("btn-toggle-form-os").addEventListener("click", () => {
+      const isHidden = panelFormOs.style.display === "none";
+      resetOsForm();
+      if (isHidden) panelFormOs.style.display = "block";
+    });
+    document.getElementById("btn-cancel-os").addEventListener("click", resetOsForm);
+
+    formOs.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const idVal = document.getElementById("os-id").value;
+      const item = {
+        id: idVal || uid("os"),
+        nombre: document.getElementById("os-nombre").value.trim(),
+        mail: document.getElementById("os-mail").value.trim(),
+        telefono: document.getElementById("os-telefono").value.trim(),
+        web: document.getElementById("os-web").value.trim(),
+        obs: document.getElementById("os-obs").value.trim()
+      };
+
+      if (idVal) {
+        const idx = appState.obrasSociales.findIndex((x) => x.id === idVal);
+        if (idx !== -1) appState.obrasSociales[idx] = item;
+        showToast("✅ Obra social actualizada.");
+      } else {
+        appState.obrasSociales.push(item);
+        showToast("✅ Obra social agregada.");
+      }
+      resetOsForm();
+      saveState();
+    });
+
+    function renderObrasSociales() {
+      const container = document.getElementById("os-list");
+      if (!appState.obrasSociales.length) {
+        container.innerHTML = `<div class="empty-state">Todavía no cargaste obras sociales.</div>`;
+        return;
+      }
+
+      container.innerHTML = "";
+      appState.obrasSociales.forEach((os) => {
+        const card = document.createElement("div");
+        card.className = "detail-card";
+        card.innerHTML = `
+          <div>
+            <h3 class="detail-card-title">🏥 ${escapeHTML(os.nombre)}</h3>
+            <ul class="info-list">
+              <li><strong>Mail:</strong> ${escapeHTML(os.mail || "—")}</li>
+              <li><strong>Teléfono:</strong> ${escapeHTML(os.telefono || "—")}</li>
+              <li><strong>Web:</strong> ${os.web ? `<a href="${escapeHTML(os.web)}" target="_blank" rel="noopener noreferrer">${escapeHTML(os.web)}</a>` : "—"}</li>
+              <li><strong>Observaciones:</strong> ${escapeHTML(os.obs || "—")}</li>
+            </ul>
+          </div>
+          <div class="card-footer-actions">
+            <button type="button" class="btn btn-secondary btn-sm btn-edit-os">✏️ Editar</button>
+            <button type="button" class="btn btn-danger btn-sm btn-del-os">🗑️ Borrar</button>
+          </div>
+        `;
+
+        card.querySelector(".btn-edit-os").addEventListener("click", () => {
+          document.getElementById("os-id").value = os.id;
+          document.getElementById("os-nombre").value = os.nombre || "";
+          document.getElementById("os-mail").value = os.mail || "";
+          document.getElementById("os-telefono").value = os.telefono || "";
+          document.getElementById("os-web").value = os.web || "";
+          document.getElementById("os-obs").value = os.obs || "";
+          document.getElementById("title-form-os").textContent = "✏️ Editar Obra Social";
+          panelFormOs.style.display = "block";
+          panelFormOs.scrollIntoView({ behavior: "smooth" });
+        });
+
+        card.querySelector(".btn-del-os").addEventListener("click", () => {
+          appState.obrasSociales = appState.obrasSociales.filter((x) => x.id !== os.id);
+          saveState();
+          showToast("🗑️ Obra social eliminada.");
+        });
+
+        container.appendChild(card);
+      });
+    }
+
+    /* =========================================================================
+       5. RENDER DOCENTES (APOYO A, ESCUELA, DÍAS, HORARIO, ACUERDO ECONÓMICO)
+       ========================================================================= */
+    const panelFormDoc = document.getElementById("panel-form-doc");
+    const formDoc = document.getElementById("form-doc");
+
+    function resetDocForm() {
+      formDoc.reset();
+      document.getElementById("doc-id").value = "";
+      document.getElementById("title-form-doc").textContent = "➕ Cargar Docente";
+      panelFormDoc.style.display = "none";
+    }
+
+    document.getElementById("btn-toggle-form-doc").addEventListener("click", () => {
+      const isHidden = panelFormDoc.style.display === "none";
+      resetDocForm();
+      if (isHidden) panelFormDoc.style.display = "block";
+    });
+    document.getElementById("btn-cancel-doc").addEventListener("click", resetDocForm);
+
+    formDoc.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const idVal = document.getElementById("doc-id").value;
+      const item = {
+        id: idVal || uid("doc"),
+        nombre: document.getElementById("doc-nombre").value.trim(),
+        apoyoA: document.getElementById("doc-apoyo-a").value.trim(),
+        escuela: document.getElementById("doc-escuela").value.trim(),
+        dias: document.getElementById("doc-dias").value.trim(),
+        horario: document.getElementById("doc-horario").value.trim(),
+        acuerdo: document.getElementById("doc-acuerdo").value.trim(),
+        contacto: document.getElementById("doc-contacto").value.trim()
+      };
+
+      if (idVal) {
+        const idx = appState.docentes.findIndex((x) => x.id === idVal);
+        if (idx !== -1) appState.docentes[idx] = item;
+        showToast("✅ Docente actualizado.");
+      } else {
+        appState.docentes.push(item);
+        showToast("✅ Docente agregado.");
+      }
+      resetDocForm();
+      saveState();
+    });
+
+    function renderDocentes() {
+      const container = document.getElementById("doc-list");
+      if (!appState.docentes.length) {
+        container.innerHTML = `<div class="empty-state">Todavía no cargaste docentes.</div>`;
+        return;
+      }
+
+      container.innerHTML = "";
+      appState.docentes.forEach((doc) => {
+        const card = document.createElement("div");
+        card.className = "detail-card";
+        card.innerHTML = `
+          <div>
+            <h3 class="detail-card-title">👩‍🏫 ${escapeHTML(doc.nombre)}</h3>
+            <ul class="info-list">
+              <li><strong>Apoyo a:</strong> ${escapeHTML(doc.apoyoA || "—")}</li>
+              <li><strong>Escuela:</strong> ${escapeHTML(doc.escuela || "—")}</li>
+              <li><strong>Días:</strong> ${escapeHTML(doc.dias || "—")}</li>
+              <li><strong>Horario:</strong> ${escapeHTML(doc.horario || "—")}</li>
+              <li><strong>Acuerdo económico:</strong> ${escapeHTML(doc.acuerdo || "—")}</li>
+              ${doc.contacto ? `<li><strong>Contacto:</strong> ${escapeHTML(doc.contacto)}</li>` : ""}
+            </ul>
+          </div>
+          <div class="card-footer-actions">
+            <button type="button" class="btn btn-secondary btn-sm btn-edit-doc">✏️ Editar</button>
+            <button type="button" class="btn btn-danger btn-sm btn-del-doc">🗑️ Borrar</button>
+          </div>
+        `;
+
+        card.querySelector(".btn-edit-doc").addEventListener("click", () => {
+          document.getElementById("doc-id").value = doc.id;
+          document.getElementById("doc-nombre").value = doc.nombre || "";
+          document.getElementById("doc-apoyo-a").value = doc.apoyoA || "";
+          document.getElementById("doc-escuela").value = doc.escuela || "";
+          document.getElementById("doc-dias").value = doc.dias || "";
+          document.getElementById("doc-horario").value = doc.horario || "";
+          document.getElementById("doc-acuerdo").value = doc.acuerdo || "";
+          document.getElementById("doc-contacto").value = doc.contacto || "";
+          document.getElementById("title-form-doc").textContent = "✏️ Editar Docente";
+          panelFormDoc.style.display = "block";
+          panelFormDoc.scrollIntoView({ behavior: "smooth" });
+        });
+
+        card.querySelector(".btn-del-doc").addEventListener("click", () => {
+          appState.docentes = appState.docentes.filter((x) => x.id !== doc.id);
+          saveState();
+          showToast("🗑️ Docente eliminado.");
+        });
+
+        container.appendChild(card);
+      });
+    }
+
+    /* =========================================================================
+       6. RENDER RENDICIÓN IVA
+       ========================================================================= */
+    function computeFacturaIva(fac) {
+      const total = Number(fac.importe) || 0;
+      const porc = Number(fac.ivaPorc) || 0;
+      const neto = porc > 0 ? total / (1 + porc / 100) : total;
+      const iva = total - neto;
+      return { neto, iva, total, porc };
+    }
+
+    function renderRendicionIva() {
+      const periodoSelect = document.getElementById("iva-periodo-filter");
+      const currentSelected = periodoSelect.value || "TODOS";
+
+      const periodos = Array.from(
+        new Set(appState.facturas.map((f) => (f.periodo || "").trim()).filter(Boolean))
+      );
+      periodoSelect.innerHTML = `<option value="TODOS">Todos los períodos</option>` +
+        periodos.map((p) => `<option value="${escapeHTML(p)}">${escapeHTML(p)}</option>`).join("");
+      if (periodos.includes(currentSelected)) {
+        periodoSelect.value = currentSelected;
+      }
+
+      const sel = periodoSelect.value;
+      const rows = appState.facturas.filter((f) => sel === "TODOS" || (f.periodo || "").trim() === sel);
+
+      let sumNeto = 0;
+      let sumIva = 0;
+      let sumTotal = 0;
+
+      const tbody = document.getElementById("iva-table-body");
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:24px;">No hay comprobantes para rendir en este período.</td></tr>`;
+      } else {
+        tbody.innerHTML = rows.map((f) => {
+          const calc = computeFacturaIva(f);
+          sumNeto += calc.neto;
+          sumIva += calc.iva;
+          sumTotal += calc.total;
+          return `
+            <tr>
+              <td><strong>${escapeHTML(f.numero)}</strong></td>
+              <td>${escapeHTML(f.integracion)}</td>
+              <td>${escapeHTML(f.periodo || "—")}</td>
+              <td class="num-col">${formatMoney(calc.neto)}</td>
+              <td class="num-col">${calc.porc}%</td>
+              <td class="num-col">${formatMoney(calc.iva)}</td>
+              <td class="num-col"><strong>${formatMoney(calc.total)}</strong></td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      document.getElementById("iva-kpis").innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-label">Neto Gravado</div>
+          <div class="kpi-value">${formatMoney(sumNeto)}</div>
+          <div class="kpi-sub">${rows.length} comprobantes</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Total IVA</div>
+          <div class="kpi-value">${formatMoney(sumIva)}</div>
+          <div class="kpi-sub">A rendir / declarar</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Total Facturado</div>
+          <div class="kpi-value">${formatMoney(sumTotal)}</div>
+          <div class="kpi-sub">Neto + IVA</div>
+        </div>
+      `;
+    }
+
+    document.getElementById("iva-periodo-filter").addEventListener("change", renderRendicionIva);
+
+    document.getElementById("btn-export-iva").addEventListener("click", () => {
+      const lines = ["RENDICIÓN IVA — PCD", "Fecha: " + new Date().toLocaleDateString("es-AR"), "----------------------------------------"];
+      let tNeto = 0, tIva = 0, tTot = 0;
+      appState.facturas.forEach((f) => {
+        const c = computeFacturaIva(f);
+        tNeto += c.neto; tIva += c.iva; tTot += c.total;
+        lines.push(`${f.numero} | ${f.integracion} | Período: ${f.periodo || "-"} | Neto: ${formatMoney(c.neto)} | IVA (${c.porc}%): ${formatMoney(c.iva)} | Total: ${formatMoney(c.total)}`);
+      });
+      lines.push("----------------------------------------");
+      lines.push(`TOTAL NETO: ${formatMoney(tNeto)} | TOTAL IVA: ${formatMoney(tIva)} | TOTAL GENERAL: ${formatMoney(tTot)}`);
+      const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `rendicion-iva-pcd-${new Date().toISOString().slice(0, 10)}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast("📄 Resumen de Rendición IVA exportado.");
+    });
+
+    /* =========================================================================
+       7. RENDER PAGOS DOCENTES
+       Campos: Apellido y nombre, Período, Factura a pagar, Importe,
+       Fecha de pago, Comprobante de pago (subir archivo)
+       ========================================================================= */
+    const panelFormPago = document.getElementById("panel-form-pago");
+    const formPago = document.getElementById("form-pago");
+    const pagoArchivoInput = document.getElementById("pago-archivo");
+
+    function resetPagoForm() {
+      formPago.reset();
+      document.getElementById("pago-id").value = "";
+      document.getElementById("pago-comprobante-data").value = "";
+      document.getElementById("pago-comprobante-nombre").value = "";
+      document.getElementById("pago-comprobante-tipo").value = "";
+      document.getElementById("pago-archivo-label").textContent = "";
+      document.getElementById("pago-fecha").value = new Date().toISOString().slice(0, 10);
+      document.getElementById("title-form-pago").textContent = "➕ Nuevo Pago a Docente";
+      panelFormPago.style.display = "none";
+    }
+
+    document.getElementById("btn-toggle-form-pago").addEventListener("click", () => {
+      const isHidden = panelFormPago.style.display === "none";
+      resetPagoForm();
+      if (isHidden) panelFormPago.style.display = "block";
+    });
+    document.getElementById("btn-cancel-pago").addEventListener("click", resetPagoForm);
+
+    pagoArchivoInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (file.size > 3 * 1024 * 1024) {
+        showToast("⚠️ El archivo supera los 3 MB; elegí uno más liviano.");
+        pagoArchivoInput.value = "";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById("pago-comprobante-data").value = String(reader.result || "");
+        document.getElementById("pago-comprobante-nombre").value = file.name;
+        document.getElementById("pago-comprobante-tipo").value = file.type || "application/octet-stream";
+        document.getElementById("pago-archivo-label").textContent = `Archivo listo: ${file.name}`;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    formPago.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const idVal = document.getElementById("pago-id").value;
+      const item = {
+        id: idVal || uid("pag"),
+        apellidoNombre: document.getElementById("pago-apellido-nombre").value.trim(),
+        periodo: document.getElementById("pago-periodo").value.trim(),
+        facturaAPagar: document.getElementById("pago-factura").value.trim(),
+        importe: parseFloat(document.getElementById("pago-importe").value) || 0,
+        fechaPago: document.getElementById("pago-fecha").value,
+        comprobanteNombre: document.getElementById("pago-comprobante-nombre").value,
+        comprobanteTipo: document.getElementById("pago-comprobante-tipo").value,
+        comprobanteData: document.getElementById("pago-comprobante-data").value
+      };
+
+      if (idVal) {
+        const idx = appState.pagosDocentes.findIndex((x) => x.id === idVal);
+        if (idx !== -1) appState.pagosDocentes[idx] = item;
+        showToast("✅ Pago a docente actualizado.");
+      } else {
+        appState.pagosDocentes.push(item);
+        showToast("✅ Pago a docente registrado.");
+      }
+      resetPagoForm();
+      saveState();
+    });
+
+    function viewComprobantePago(pago) {
+      if (!pago.comprobanteData) {
+        openModal({
+          title: "📎 Comprobante de Pago",
+          bodyHTML: `<p>Comprobante registrado: <strong>${escapeHTML(pago.comprobanteNombre || "Sin archivo adjunto")}</strong>.</p>`,
+          buttons: [{ label: "Cerrar", className: "btn-primary", onClick: closeModal }]
+        });
+        return;
+      }
+
+      const isImg = (pago.comprobanteTipo || "").startsWith("image/") || pago.comprobanteData.startsWith("data:image/");
+      const bodyHTML = isImg
+        ? `<p style="margin-top:0;"><strong>Archivo:</strong> ${escapeHTML(pago.comprobanteNombre)}</p><img src="${pago.comprobanteData}" alt="Comprobante de pago" style="max-width:100%;border-radius:8px;border:1px solid var(--border-color);" />`
+        : `<p style="margin-top:0;"><strong>Archivo adjunto:</strong> ${escapeHTML(pago.comprobanteNombre)}</p><p style="color:var(--text-muted);font-size:13px;">Podés descargar el comprobante directamente a tu dispositivo.</p>`;
+
+      openModal({
+        title: "📎 Comprobante de Pago",
+        bodyHTML,
+        buttons: [
+          {
+            label: "⬇️ Descargar Archivo",
+            className: "btn-secondary",
+            onClick: () => {
+              const a = document.createElement("a");
+              a.href = pago.comprobanteData;
+              a.download = pago.comprobanteNombre || "comprobante-pago";
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+            }
+          },
+          { label: "Cerrar", className: "btn-primary", onClick: closeModal }
+        ]
+      });
+    }
+
+    function renderPagosDocentes() {
+      const container = document.getElementById("pagos-list");
+      if (!appState.pagosDocentes.length) {
+        container.innerHTML = `<div class="empty-state">Todavía no cargaste pagos a docentes.</div>`;
+        return;
+      }
+
+      container.innerHTML = "";
+      appState.pagosDocentes.forEach((pago) => {
+        const card = document.createElement("div");
+        card.className = "detail-card";
+        card.innerHTML = `
+          <div>
+            <h3 class="detail-card-title">💳 ${escapeHTML(pago.apellidoNombre)}</h3>
+            <ul class="info-list">
+              <li><strong>Período:</strong> ${escapeHTML(pago.periodo || "—")}</li>
+              <li><strong>Factura a pagar:</strong> ${escapeHTML(pago.facturaAPagar || "—")}</li>
+              <li><strong>Importe:</strong> <strong>${formatMoney(pago.importe)}</strong></li>
+              <li><strong>Fecha de pago:</strong> ${formatDateAR(pago.fechaPago)}</li>
+              <li><strong>Comprobante:</strong> ${escapeHTML(pago.comprobanteNombre || "Sin adjunto")}</li>
+            </ul>
+          </div>
+          <div class="card-footer-actions">
+            ${(pago.comprobanteNombre || pago.comprobanteData)
+              ? `<button type="button" class="btn btn-secondary btn-sm btn-ver-comp">📎 Comprobante</button>`
+              : ""}
+            <button type="button" class="btn btn-danger btn-sm btn-del-pago">🗑️ Borrar</button>
+          </div>
+        `;
+
+        const verBtn = card.querySelector(".btn-ver-comp");
+        if (verBtn) verBtn.addEventListener("click", () => viewComprobantePago(pago));
+
+        card.querySelector(".btn-del-pago").addEventListener("click", () => {
+          appState.pagosDocentes = appState.pagosDocentes.filter((x) => x.id !== pago.id);
+          saveState();
+          showToast("🗑️ Registro de pago eliminado.");
+        });
+
+        container.appendChild(card);
+      });
+    }
+
+    /* =========================================================================
+       8. RENDER NOTAS
+       ========================================================================= */
+    const formNota = document.getElementById("form-nota");
+    formNota.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nota = {
+        id: uid("not"),
+        titulo: (document.getElementById("nota-titulo").value || "").trim() || "Nota rápida",
+        texto: document.getElementById("nota-texto").value.trim(),
+        fecha: new Date().toISOString().slice(0, 10)
+      };
+      appState.notas.unshift(nota);
+      formNota.reset();
+      saveState();
+      showToast("📝 Nota guardada.");
+    });
+
+    function renderNotas() {
+      const container = document.getElementById("notas-list");
+      if (!appState.notas.length) {
+        container.innerHTML = `<div class="empty-state">No hay notas cargadas todavía.</div>`;
+        return;
+      }
+
+      container.innerHTML = "";
+      appState.notas.forEach((n) => {
+        const card = document.createElement("div");
+        card.className = "detail-card";
+        card.innerHTML = `
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+              <h3 class="detail-card-title" style="margin:0;">📌 ${escapeHTML(n.titulo)}</h3>
+              <span class="badge-tag">${formatDateAR(n.fecha)}</span>
+            </div>
+            <p style="margin:0;font-size:13.5px;white-space:pre-line;">${escapeHTML(n.texto)}</p>
+          </div>
+          <div class="card-footer-actions">
+            <button type="button" class="btn btn-danger btn-sm btn-del-nota">🗑️ Borrar</button>
+          </div>
+        `;
+        card.querySelector(".btn-del-nota").addEventListener("click", () => {
+          appState.notas = appState.notas.filter((x) => x.id !== n.id);
+          saveState();
+          showToast("🗑️ Nota eliminada.");
+        });
+        container.appendChild(card);
+      });
+    }
+
+    /* =========================================================================
+       DISPATCHER PRINCIPAL DE RENDERIZADO
+       ========================================================================= */
+    function renderCurrentSection() {
+      renderInicio();
+      switch (currentSection) {
+        case "integraciones":
+          renderIntegraciones();
+          break;
+        case "facturacion":
+          renderFacturas();
+          break;
+        case "obras-sociales":
+          renderObrasSociales();
+          break;
+        case "docentes":
+          renderDocentes();
+          break;
+        case "rendicion-iva":
+          renderRendicionIva();
+          break;
+        case "pagos-docentes":
+          renderPagosDocentes();
+          break;
+        case "notas":
+          renderNotas();
+          break;
+        default:
+          renderInicio();
+          break;
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("fact-fecha").value = new Date().toISOString().slice(0, 10);
+      document.getElementById("pago-fecha").value = new Date().toISOString().slice(0, 10);
+      renderHeaderConfig();
+      refreshDatalists();
+      renderCurrentSection();
+    });
   </script>
 </body>
 </html>
